@@ -21,6 +21,8 @@ export interface AreaCardConfig extends AreaHeaderConfig {
   image_strength?: number;
   /** 0–1: the same while someone is there, with the photo in fuller colour. Default 0.55. */
   image_strength_occupied?: number;
+  /** Show an occupancy icon beside the name. Default false: the photo alone shows it (fuller colour while occupied, faded while empty). */
+  occupancy_icon?: boolean;
   /** glow | crisp, for the occupancy icon. Default: the theme's moments-icon-style, else glow. */
   icon_style?: "glow" | "crisp";
   /** Greyscale the photo while nobody is there. Default true. */
@@ -57,6 +59,8 @@ export class MomentsArea extends LitElement {
       const s = config[key];
       if (s !== undefined && (typeof s !== "number" || s < 0 || s > 1)) throw new Error(`moments-area: ${key} must be between 0 and 1`);
     }
+    if (config.occupancy_icon !== undefined && typeof config.occupancy_icon !== "boolean")
+      throw new Error("moments-area: occupancy_icon must be true or false");
     if (config.icon_style !== undefined && !["glow", "crisp"].includes(config.icon_style))
       throw new Error("moments-area: icon_style must be glow or crisp");
     if (config.navigation_path !== undefined && config.navigation_path !== false && typeof config.navigation_path !== "string")
@@ -117,7 +121,7 @@ export class MomentsArea extends LitElement {
         <div class="in">
           <div class="top">
             <div class="who">
-              ${m.presence
+              ${m.presence && c.occupancy_icon
                 ? html`<span class="presence ${occupied ? "on" : ""}" title=${m.presence.text}
                     >${unsafeSVG(ICONS[iconStyle][`occupancy/${occupied ? "occupied" : "clear"}`])}</span
                   >`
