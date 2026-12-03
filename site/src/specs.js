@@ -1,7 +1,7 @@
 // What the gallery shows. Each card spec renders its YAML live, then prints that same YAML.
 // A YAML with `cards:` is a dashboard section (type: grid); each of its cards renders in order.
 
-export const SET_NAMES = { light: "Light", lock: "Lock", door: "Door", blind: "Blind", thermostat: "Thermostat", plug: "Plug", fan: "Fan", coffee: "Coffee machine", washer: "Washer", dishwasher: "Dishwasher", dryer: "Dryer", fridge: "Fridge", freezer: "Freezer", lux: "Light sensor", motion: "Motion", temp: "Temperature", window: "Window", garage: "Garage door", gate: "Gate", curtain: "Curtains", tv: "TV", speaker: "Speaker", vacuum: "Robot vacuum", mower: "Robot mower", humidifier: "Humidifier", water_heater: "Water heater", valve: "Valve", alarm: "Alarm panel", camera: "Camera", siren: "Siren", person: "Person", smoke: "Smoke alarm", co: "CO alarm", gas: "Gas detector", leak: "Leak sensor", problem: "Problem", connectivity: "Connectivity", battery: "Battery", running: "Running", vibration: "Vibration", sound: "Sound", update: "Update", humidity: "Humidity", air: "Air quality" };
+export const SET_NAMES = { light: "Light", lock: "Lock", door: "Door", blind: "Blind", thermostat: "Thermostat", plug: "Plug", fan: "Fan", coffee: "Coffee machine", washer: "Washer", dishwasher: "Dishwasher", dryer: "Dryer", fridge: "Fridge", freezer: "Freezer", lux: "Light sensor", motion: "Motion", temp: "Temperature", window: "Window", garage: "Garage door", gate: "Gate", curtain: "Curtains", tv: "TV", speaker: "Speaker", vacuum: "Robot vacuum", mower: "Robot mower", humidifier: "Humidifier", water_heater: "Water heater", valve: "Valve", alarm: "Alarm panel", camera: "Camera", siren: "Siren", person: "Person", smoke: "Smoke alarm", co: "CO alarm", gas: "Gas detector", leak: "Leak sensor", problem: "Problem", connectivity: "Connectivity", battery: "Battery", running: "Running", vibration: "Vibration", sound: "Sound", update: "Update", humidity: "Humidity", air: "Air quality", occupancy: "Occupancy" };
 
 export const ICON_NOTES = {
   light: {
@@ -101,9 +101,14 @@ dark_below: 50                        # lx, default 50
 bright_above: 1000                    # lx, default 1000`,
   },
   motion: {
-    note: "Motion, occupancy and presence sensors.",
+    note: "Motion sensors.",
     yaml: `type: custom:moments-tile
 entity: binary_sensor.hall_motion     # detected | clear`,
+  },
+  occupancy: {
+    note: "Occupancy and presence sensors.",
+    yaml: `type: custom:moments-tile
+entity: binary_sensor.office_occupancy  # occupied | clear`,
   },
   temp: {
     note: "Temperature sensors. Cold at 15° and below, hot from 26°; both are adjustable.",

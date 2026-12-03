@@ -130,7 +130,7 @@ The cards look right in any theme. To give the whole dashboard, stock cards incl
 
 ### Tiles: icons, surfaces and backdrops
 
-`moments-tile` draws one of 44 animated icon sets, each in Glow and Crisp. The set is picked from the entity's domain and device class, or named with `icon_set`. Each icon shows the entity's state, and it only moves while the device is active. Motion stops when Reduce Motion is on. Blinds have an icon for every 10% step: a position rounds up to the next step, and the shade glides between steps.
+`moments-tile` draws one of 45 animated icon sets, each in Glow and Crisp. The set is picked from the entity's domain and device class, or named with `icon_set`. Each icon shows the entity's state, and it only moves while the device is active. Motion stops when Reduce Motion is on. Blinds have an icon for every 10% step: a position rounds up to the next step, and the shade glides between steps.
 
 | Home Assistant type | `icon_set` | States |
 | --- | --- | --- |
