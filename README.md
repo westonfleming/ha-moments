@@ -29,7 +29,7 @@ Only full releases show up by default. Pre-releases (betas) appear once you enab
 1. Download `ha-moments.js` from the latest [release](https://github.com/westonfleming/ha-moments/releases).
 2. Copy it to `/config/www/ha-moments.js` on your Home Assistant (the **File editor** or **Samba share** add-on both work on an HA Green). Create the `www` folder if it doesn't exist, then restart Home Assistant once so it serves the folder.
 3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. If you don't see Resources, turn on **Advanced mode** in your user profile first.
-4. Enter URL `/local/ha-moments.js?v=0.3.0`, type **JavaScript module**, and save.
+4. Enter URL `/local/ha-moments.js?v=0.4.0`, type **JavaScript module**, and save.
 
 To update a manual install, replace the file and bump the `?v=` number in the resource URL so the apps fetch the new version.
 
@@ -130,7 +130,7 @@ The cards look right in any theme. To give the whole dashboard, stock cards incl
 
 ### Tiles: icons, surfaces and backdrops
 
-`moments-tile` draws one of 44 animated icon sets, each in Glow and Crisp. The set is picked from the entity's domain and device class, or named with `icon_set`. Each icon shows the entity's state, and it only moves while the device is active. Motion stops when Reduce Motion is on. Blinds have an icon for every 10% step: a position rounds up to the next step, and the shade glides between steps.
+`moments-tile` draws one of 45 animated icon sets, each in Glow and Crisp. The set is picked from the entity's domain and device class, or named with `icon_set`. Each icon shows the entity's state, and it only moves while the device is active. Motion stops when Reduce Motion is on. Blinds have an icon for every 10% step: a position rounds up to the next step, and the shade glides between steps.
 
 | Home Assistant type | `icon_set` | States |
 | --- | --- | --- |

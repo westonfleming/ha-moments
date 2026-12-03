@@ -1,6 +1,6 @@
 # Icons
 
-`moments-tile` draws one of 44 animated icon sets, each in **Glow** and **Crisp**. Each icon shows the entity's state, and only moves while the device is active. Motion stops when Reduce Motion is on.
+`moments-tile` draws one of 45 animated icon sets, each in **Glow** and **Crisp**. Each icon shows the entity's state, and only moves while the device is active. Motion stops when Reduce Motion is on.
 
 ```yaml preview cols=4 narrow1
 type: grid
@@ -87,7 +87,8 @@ Readings pick their icon state from thresholds you can change on the tile: `dark
 | `siren` | `siren` | on, off |
 | `person`, `device_tracker` | `person` | home, away |
 | `update`; binary_sensor `update` | `update` | available, installing, up_to_date |
-| binary_sensor `motion`, `occupancy`, `presence` | `motion` | detected, clear |
+| binary_sensor `motion` | `motion` | detected, clear |
+| binary_sensor `occupancy`, `presence` | `occupancy` | occupied, clear |
 | binary_sensor `smoke` | `smoke` | detected, clear |
 | binary_sensor `carbon_monoxide` | `co` | detected, clear |
 | binary_sensor `gas` | `gas` | detected, clear |

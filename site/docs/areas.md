@@ -22,15 +22,18 @@ cards:
     image_style: full
 ```
 
-The photo is the area's picture from **Settings → Areas**, or set `image` to any URL (`false` hides it). It's faded so the text stays readable, and turns grey while nobody is there.
+The photo is the area's picture from **Settings → Areas**, or set `image` to any URL (`false` hides it). It's faded so the text stays readable. While someone is there it shows in fuller colour; while the area is empty it turns grey.
 
 | Option | What it does |
 | --- | --- |
 | `area` | **Required.** The area id. |
 | `image` | A picture URL instead of the area's own, or `false` for none. |
 | `image_style` | `wash` (default): the card colour over the whole photo. `edge`: the photo fades in on the right. `full`: the whole photo with light text on a shade. `none`: no photo. |
-| `image_strength` | 0–1, how much photo shows in `wash` and `edge`. Default 0.3. |
+| `image_strength` | 0–1, how much photo shows in `wash` and `edge` while nobody is there (or the area has no presence sensor). Default 0.3. |
+| `image_strength_occupied` | 0–1, the same while someone is there; the photo is also in fuller colour. Default 0.55. |
 | `dim_when_empty` | Turns the photo grey while nobody is there. Default `true`. |
+| `occupancy_icon` | `true` adds an occupancy icon beside the name (hover it for how long). Default `false`. |
+| `icon_style` | `glow` or `crisp` for the occupancy icon. Default: the theme's `moments-icon-style`, else `glow`. |
 | `navigation_path` | The view a tap opens. Default: the area id, so name each area view's path after its area. `false`: no tap. |
 
 ## moments-floor-heading

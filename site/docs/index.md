@@ -25,7 +25,7 @@ Every card on this site is the real card, drawn against a made-up home. Tap them
 | | |
 | --- | --- |
 | **15 cards** | Tiles for any device, readings, area headers and area cards, floor headings, area moments, alerts, what's on, schedules, weather, temperatures, daylight, internet and appliances. See the [gallery](../gallery.html) for all of them. |
-| **44 icon sets** | Animated icons for every common Home Assistant domain and device class, in Glow and Crisp. See [Icons](icons.md). |
+| **45 icon sets** | Animated icons for every common Home Assistant domain and device class, in Glow and Crisp. See [Icons](icons.md). |
 | **A theme** | Dark and light modes with warm amber for "on", so stock cards match too. See [Theme and backdrops](theme.md). |
 | **8 backdrops** | Mist, Aurora, Horizon and Contour, each in light and dark, for frosted and glass tiles to sit on. |
 
