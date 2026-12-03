@@ -444,7 +444,9 @@ cards:
   - type: custom:moments-area
     area: office
     image_style: edge               # wash | edge | full | none
-    image_strength: 0.45            # 0–1, wash and edge only (default 0.3)
+    image_strength: 0.45            # 0–1, wash and edge, while empty (default 0.3)
+    image_strength_occupied: 0.7    # 0–1, while someone is there, in fuller colour (default 0.55)
+    occupancy_icon: true            # icon beside the name (default false)
 
   - type: custom:moments-area
     area: bedroom

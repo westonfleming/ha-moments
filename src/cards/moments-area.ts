@@ -1,10 +1,11 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { tokens } from "../styles/tokens";
 import { resolveSurface, surfaceStyles, validateSurface } from "../styles/surface";
 import { navigate } from "../helpers";
 import { GLYPH } from "../metrics";
+import { ICONS, ICON_CSS } from "../icons/generated";
 import { headerModel, validateAreaOptions, type AreaHeaderConfig } from "./moments-area-header";
 import type { HomeAssistant } from "../types";
 
@@ -18,6 +19,12 @@ export interface AreaCardConfig extends AreaHeaderConfig {
   image_style?: ImageStyle;
   /** 0–1: how strongly the photo shows through in wash and edge. Default 0.3. */
   image_strength?: number;
+  /** 0–1: the same while someone is there, with the photo in fuller colour. Default 0.55. */
+  image_strength_occupied?: number;
+  /** Show an occupancy icon beside the name. Default false: the photo alone shows it (fuller colour while occupied, faded while empty). */
+  occupancy_icon?: boolean;
+  /** glow | crisp, for the occupancy icon. Default: the theme's moments-icon-style, else glow. */
+  icon_style?: "glow" | "crisp";
   /** Greyscale the photo while nobody is there. Default true. */
   dim_when_empty?: boolean;
   /** View to open on tap. Default: a view whose path is the area id. false: no tap. */
@@ -48,8 +55,14 @@ export class MomentsArea extends LitElement {
       throw new Error("moments-area: image must be a URL or false");
     if (config.image_style !== undefined && !IMAGE_STYLES.includes(config.image_style))
       throw new Error(`moments-area: image_style must be one of ${IMAGE_STYLES.join(", ")}`);
-    const s = config.image_strength;
-    if (s !== undefined && (typeof s !== "number" || s < 0 || s > 1)) throw new Error("moments-area: image_strength must be between 0 and 1");
+    for (const key of ["image_strength", "image_strength_occupied"] as const) {
+      const s = config[key];
+      if (s !== undefined && (typeof s !== "number" || s < 0 || s > 1)) throw new Error(`moments-area: ${key} must be between 0 and 1`);
+    }
+    if (config.occupancy_icon !== undefined && typeof config.occupancy_icon !== "boolean")
+      throw new Error("moments-area: occupancy_icon must be true or false");
+    if (config.icon_style !== undefined && !["glow", "crisp"].includes(config.icon_style))
+      throw new Error("moments-area: icon_style must be glow or crisp");
     if (config.navigation_path !== undefined && config.navigation_path !== false && typeof config.navigation_path !== "string")
       throw new Error("moments-area: navigation_path must be a path or false");
     validateSurface("moments-area", config);
@@ -80,11 +93,14 @@ export class MomentsArea extends LitElement {
     const temp = m.stats[0];
     const img = areaImage(this.hass, c);
     const style = img ? c.image_style ?? "wash" : "none";
-    const empty = m.presence ? !m.presence.on : false;
+    const occupied = m.presence?.on === true;
+    const empty = m.presence ? !occupied : false;
     const dim = empty && c.dim_when_empty !== false;
     const { surface, style: surfaceStyle } = resolveSurface(this, c);
     const dark = this.hass.themes?.darkMode ? " dark" : "";
-    const strength = style === "full" ? 1 : c.image_strength ?? 0.3;
+    const strength = style === "full" ? 1 : occupied ? c.image_strength_occupied ?? 0.55 : c.image_strength ?? 0.3;
+    const themeStyle = getComputedStyle(this).getPropertyValue("--moments-icon-style").trim().replace(/["']/g, "");
+    const iconStyle = c.icon_style ?? (themeStyle === "crisp" ? "crisp" : "glow");
     const lights = m.lights.length
       ? html`<span class="chip ${m.lightsOn ? "lit" : ""}">${unsafeSVG(GLYPH.bulb)}${m.lightsOn ? `${m.lightsOn} of ${m.lights.length} on` : "Lights off"}</span>`
       : nothing;
@@ -93,7 +109,7 @@ export class MomentsArea extends LitElement {
       : nothing;
     return html`
       <ha-card
-        class="${surface}${dark} ${style}${dim ? " empty" : ""}"
+        class="${surface}${dark} ${style}${occupied ? " occupied" : ""}${dim ? " empty" : ""}"
         style="${surfaceStyle}"
         role=${this.path ? "link" : nothing}
         tabindex=${this.path ? "0" : nothing}
@@ -105,8 +121,12 @@ export class MomentsArea extends LitElement {
         <div class="in">
           <div class="top">
             <div class="who">
+              ${m.presence && c.occupancy_icon
+                ? html`<span class="presence ${occupied ? "on" : ""}" title=${m.presence.text}
+                    >${unsafeSVG(ICONS[iconStyle][`occupancy/${occupied ? "occupied" : "clear"}`])}</span
+                  >`
+                : nothing}
               <h3>${m.name}</h3>
-              ${m.presence ? html`<span class="presence ${m.presence.on ? "on" : ""}"><i></i>${m.presence.text}</span>` : nothing}
             </div>
             ${temp ? html`<div class="temp">${temp.text}</div>` : nothing}
           </div>
@@ -119,6 +139,7 @@ export class MomentsArea extends LitElement {
   static styles = [
     tokens,
     surfaceStyles,
+    unsafeCSS(ICON_CSS),
     css`
       :host {
         display: block;
@@ -148,6 +169,13 @@ export class MomentsArea extends LitElement {
         filter: saturate(0.55) blur(1.2px);
         transform: scale(1.03);
         pointer-events: none;
+        transition:
+          opacity 0.6s ease,
+          filter 0.6s ease;
+      }
+      /* Someone is there: more of the photo, in fuller colour. */
+      .occupied .img {
+        filter: saturate(1.15) blur(0.6px);
       }
       .edge .img {
         left: 35%;
@@ -157,6 +185,9 @@ export class MomentsArea extends LitElement {
       .full .img {
         filter: saturate(0.85);
         transform: none;
+      }
+      .full.occupied .img {
+        filter: saturate(1.1);
       }
       .full .img::after {
         content: "";
@@ -190,28 +221,28 @@ export class MomentsArea extends LitElement {
         font-size: 16px;
         font-weight: 700;
         letter-spacing: -0.01em;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
       }
       .presence {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: 2px;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--moments-muted);
+        flex: none;
+        width: 26px;
+        height: 26px;
+        display: block;
       }
-      .presence i {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: currentColor;
-        opacity: 0.5;
-      }
-      .presence.on {
-        color: var(--moments-purple);
-      }
-      .presence.on i {
-        opacity: 1;
+      .presence svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
       }
       .temp {
         font-size: 22px;
@@ -265,10 +296,6 @@ export class MomentsArea extends LitElement {
       }
       .full .top {
         order: 0;
-      }
-      .full .presence,
-      .full .presence.on {
-        color: rgb(255 255 255 / 0.85);
       }
       .full .chip:not(.alert) {
         color: #fff;

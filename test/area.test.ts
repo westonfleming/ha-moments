@@ -71,6 +71,9 @@ describe("moments-area", () => {
     expect(() => el.setConfig({ type: "x" } as any)).toThrow(/area/);
     expect(() => el.setConfig({ type: "x", area: "a", image_style: "blur" } as any)).toThrow(/image_style/);
     expect(() => el.setConfig({ type: "x", area: "a", image_strength: 3 } as any)).toThrow(/image_strength/);
+    expect(() => el.setConfig({ type: "x", area: "a", image_strength_occupied: -1 } as any)).toThrow(/image_strength_occupied/);
+    expect(() => el.setConfig({ type: "x", area: "a", icon_style: "neon" } as any)).toThrow(/icon_style/);
+    expect(() => el.setConfig({ type: "x", area: "a", occupancy_icon: "yes" } as any)).toThrow(/occupancy_icon/);
     expect(() => el.setConfig({ type: "x", area: "a", navigation_path: 4 } as any)).toThrow(/navigation_path/);
   });
   it("uses the area picture unless overridden or off", () => {
@@ -81,22 +84,44 @@ describe("moments-area", () => {
     expect(areaImage(hass, { type: "x", area: "living", image_style: "none" })).toBeUndefined();
     expect(areaImage(hass, { type: "x", area: "kitchen" })).toBeUndefined();
   });
-  it("washes the photo at 30% by default and shows the area", async () => {
+  it("shows more of the photo, in colour, while someone is there", async () => {
     const el = await make({ area: "living" });
     const r = el.shadowRoot!;
-    expect(r.querySelector("ha-card")!.className).toContain("wash");
-    expect(r.querySelector<HTMLElement>(".img")!.style.opacity).toBe("0.3");
+    const card = r.querySelector("ha-card")!;
+    expect(card.className).toContain("wash");
+    expect(card.className).toContain("occupied");
+    expect(card.className).not.toContain("empty");
+    expect(r.querySelector<HTMLElement>(".img")!.style.opacity).toBe("0.55");
+    expect(r.querySelector(".presence")).toBeNull();
+    el.remove();
+  });
+  it("shows the occupancy icon when asked", async () => {
+    const el = await make({ area: "living", occupancy_icon: true });
+    const r = el.shadowRoot!;
+    expect(r.querySelector(".presence svg")).not.toBeNull();
+    expect(r.querySelector(".presence")!.className).toContain("on");
     expect(r.querySelector("h3")!.textContent).toBe("Living room");
     expect(r.querySelector(".temp")!.textContent).toBe("21.0°");
     expect(r.querySelector(".chip")!.textContent).toContain("2 of 2 on");
     el.remove();
   });
+  it("keeps the faded photo while nobody is there, and takes custom strengths", async () => {
+    const el = await make({ area: "kitchen", image: "/local/k.jpg", image_strength: 0.2 });
+    expect(el.shadowRoot!.querySelector<HTMLElement>(".img")!.style.opacity).toBe("0.2");
+    el.remove();
+    const busy = await make({ area: "living", image_strength_occupied: 0.7 });
+    expect(busy.shadowRoot!.querySelector<HTMLElement>(".img")!.style.opacity).toBe("0.7");
+    busy.remove();
+  });
   it("greys an empty area and shows its alert", async () => {
-    const el = await make({ area: "kitchen", image: "/local/k.jpg", image_style: "full" });
+    const el = await make({ area: "kitchen", image: "/local/k.jpg", image_style: "full", occupancy_icon: true });
     const card = el.shadowRoot!.querySelector("ha-card")!;
     expect(card.className).toContain("full");
     expect(card.className).toContain("empty");
-    expect(el.shadowRoot!.querySelector(".presence")!.textContent).toContain("Empty · 8 min");
+    const presence = el.shadowRoot!.querySelector(".presence")!;
+    expect(presence.textContent!.trim()).toBe("");
+    expect(presence.getAttribute("title")).toBe("Empty · 8 min");
+    expect(presence.className).not.toContain("on");
     expect(el.shadowRoot!.querySelector(".chip.alert")!.textContent).toBe("Sink leak");
     el.remove();
   });
