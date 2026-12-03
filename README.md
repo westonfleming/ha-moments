@@ -157,7 +157,8 @@ The cards look right in any theme. To give the whole dashboard, stock cards incl
 | `siren` | `siren` | on, off |
 | `person`, `device_tracker` | `person` | home, away |
 | `update`; binary_sensor `update` | `update` | available, installing, up_to_date |
-| binary_sensor `motion`, `occupancy`, `presence` | `motion` | detected, clear |
+| binary_sensor `motion` | `motion` | detected, clear |
+| binary_sensor `occupancy`, `presence` | `occupancy` | occupied, clear |
 | binary_sensor `smoke` | `smoke` | detected, clear |
 | binary_sensor `carbon_monoxide` | `co` | detected, clear |
 | binary_sensor `gas` | `gas` | detected, clear |
@@ -201,13 +202,15 @@ Everything beyond `entity` is optional, and anything a device can't report is si
 
 ### Areas and floors
 
-`moments-area` takes the same `area` options as the area header. Its photo is the area's picture from **Settings → Areas**, or set `image` to any URL (`false` hides it). The photo is faded so the text stays readable:
+`moments-area` takes the same `area` options as the area header. An occupancy icon beside the name shows whether anyone is there (hover it for how long). Its photo is the area's picture from **Settings → Areas**, or set `image` to any URL (`false` hides it). The photo is faded so the text stays readable:
 
 | Option | What it does |
 | --- | --- |
 | `image_style` | `wash` (default): the card colour over the whole photo. `edge`: the photo fades in on the right. `full`: the whole photo with light text on a shade. `none`: no photo. |
-| `image_strength` | 0–1, how much photo shows in `wash` and `edge`. Default 0.3. |
+| `image_strength` | 0–1, how much photo shows in `wash` and `edge` while nobody is there (or the area has no presence sensor). Default 0.3. |
+| `image_strength_occupied` | 0–1, the same while someone is there; the photo is also in fuller colour. Default 0.55. |
 | `dim_when_empty` | Turns the photo grey while nobody is there. Default `true`. |
+| `icon_style` | `glow` or `crisp` for the occupancy icon beside the name. Default: the theme's `moments-icon-style`, else `glow`. |
 | `navigation_path` | The view a tap opens. Default: the area id, so name each area view's path after its area. `false`: no tap. |
 
 `moments-floor-heading` takes `floor` (a floor id from **Settings → Areas → Floors**) or `areas`, plus `name` and `summary: false` to hide the line.

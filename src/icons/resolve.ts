@@ -60,9 +60,10 @@ export const inferIconSet = (entity: HassEntity): string | undefined => {
         case "garage_door":
           return "garage";
         case "motion":
+          return "motion";
         case "occupancy":
         case "presence":
-          return "motion";
+          return "occupancy";
         case "smoke":
           return "smoke";
         case "carbon_monoxide":
@@ -216,6 +217,8 @@ export const resolveIconState = (set: string, entity: HassEntity | undefined, op
       return isOn ? "open" : "ok";
     case "motion":
       return isOn ? "detected" : "clear";
+    case "occupancy":
+      return isOn ? "occupied" : "clear";
     case "lux": {
       if (raw === "on" || raw === "off") return raw === "on" ? "bright" : "dark";
       const lx = num(entity.state);
@@ -410,6 +413,7 @@ const TINTS: Record<string, string> = {
   "camera/streaming": "#3a8dff",
   "siren/on": "#ef4438",
   "person/home": "#f2a33a",
+  "occupancy/occupied": "#8b5cf6",
   "smoke/detected": "#ef4438",
   "co/detected": "#ef4438",
   "gas/detected": "#f59e0b",

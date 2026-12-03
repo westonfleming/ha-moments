@@ -31,7 +31,7 @@ describe("inferIconSet", () => {
     expect(inferIconSet(ent("cover.d", "open", { device_class: "door" }))).toBe("door");
     expect(inferIconSet(ent("cover.c", "open", { device_class: "curtain" }))).toBe("curtain");
     expect(inferIconSet(ent("cover.s", "open", { device_class: "shutter" }))).toBe("blind");
-    expect(inferIconSet(ent("binary_sensor.m", "on", { device_class: "occupancy" }))).toBe("motion");
+    expect(inferIconSet(ent("binary_sensor.m", "on", { device_class: "occupancy" }))).toBe("occupancy");
     expect(inferIconSet(ent("sensor.t", "20", { device_class: "temperature" }))).toBe("temp");
     expect(inferIconSet(ent("sensor.x", "20"))).toBeUndefined();
   });

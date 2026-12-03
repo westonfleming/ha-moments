@@ -856,6 +856,31 @@ function person(s, P) {
   return r;
 }
 
+// ---------- Occupancy (an area with one or more people in it) ----------
+function occupancy(s, P) {
+  const on = s === 'occupied';
+  const bg = on ? P.lg('bg', [[0, '#C9B6FF'], [1, '#7A55E8']], '#8B5CF6') : P.lg('bg', [[0, '#E9EDF1'], [1, '#B4BCC7']], '#C9D0D9');
+  const front = on ? P.lg('fig', [[0, '#FFFFFF'], [1, '#EFE8FF']], '#FFFFFF') : P.lg('fig', [[0, '#FFFFFF'], [1, '#E3E8EE']], '#F5F7F9');
+  const back = on ? '#E4D9FF' : '#DCE1E7';
+  let r = '';
+  if (on) {
+    r += P.halo('halo', '#9B6BFF', 32, 32, 32, .4);
+    r += `<rect x="9" y="9" width="46" height="46" rx="14" fill="none" stroke="#8B5CF6" stroke-width="2" class="hm-ping" style="transform-origin:32px 32px"/>`;
+  }
+  // The area: a rounded square, like a floor-plan cell.
+  r += `<rect x="9" y="11.5" width="46" height="46" rx="14" fill="${SHADOW}"/><rect x="9" y="9" width="46" height="46" rx="14" fill="${bg}"/>`;
+  r += P.hi(`<rect x="12" y="11.5" width="40" height="8" rx="4" fill="#fff" opacity=".22"/>`);
+  if (on) {
+    // Two people: one behind, one in front.
+    r += `<g fill="${back}"><circle cx="40" cy="25.5" r="5.6"/><path d="M29.5 47c0-7 4.7-11.5 10.5-11.5S50.5 40 50.5 47Z"/></g>`;
+    r += `<g fill="${front}" stroke="${P.soft ? '#7A55E8' : '#8B5CF6'}" stroke-opacity=".35" stroke-width="1"><circle cx="27" cy="27.5" r="6.8"/><path d="M14 50c0-8.5 5.8-14 13-14s13 5.5 13 14Z"/></g>`;
+  } else {
+    // Nobody: an empty outline where a person would be.
+    r += `<g fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="3.2 3" stroke-linecap="round" opacity=".9"><circle cx="32" cy="26.5" r="6.8"/><path d="M19 48c0-8.5 5.8-14 13-14s13 5.5 13 14Z"/></g>`;
+  }
+  return r;
+}
+
 // ---------- Ceiling detector (smoke, CO) ----------
 function detector(P, active, c, haloC) {
   let r = '';
@@ -1101,6 +1126,7 @@ const DEVICES = [
   { key: 'camera', name: 'Camera', fn: camera, states: ['recording', 'streaming', 'idle', 'off'] },
   { key: 'siren', name: 'Siren', fn: siren, states: ['on', 'off'] },
   { key: 'person', name: 'Person', fn: person, states: ['home', 'away'] },
+  { key: 'occupancy', name: 'Area occupancy', fn: occupancy, states: ['occupied', 'clear'] },
   { key: 'smoke', name: 'Smoke alarm', fn: smoke, states: ['detected', 'clear'] },
   { key: 'co', name: 'CO alarm', fn: co, states: ['detected', 'clear'] },
   { key: 'gas', name: 'Gas detector', fn: gas, states: ['detected', 'clear'] },
