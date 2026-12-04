@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing } from "lit";
+import { styleMap } from "lit/directives/style-map.js";
 import { customElement, property, state } from "lit/decorators.js";
 import { MomentsElement, canMove, motionOn, validateMotion, type MotionConfig } from "../motion";
 import { tokens } from "../styles/tokens";
@@ -143,6 +144,8 @@ export class MomentsAreaMoments extends MomentsElement {
     const size = Math.max(r.width, r.height) * 3;
     const ring = document.createElement("span");
     ring.className = "ripple";
+    const color = chip.style.getPropertyValue("--moments-on");
+    if (color) ring.style.setProperty("--moments-on", color);
     Object.assign(ring.style, {
       width: `${size}px`,
       height: `${size}px`,
@@ -159,9 +162,17 @@ export class MomentsAreaMoments extends MomentsElement {
     ).onfinish = () => ring.remove();
   }
 
-  private chip(name: string, icon: string, active: boolean, entity: string | undefined, tap: () => void) {
+  private chip(
+    name: string,
+    icon: string,
+    color: string | undefined,
+    active: boolean,
+    entity: string | undefined,
+    tap: () => void,
+  ) {
     return html`<button
       class="chip ${active ? "on" : ""}"
+      style=${styleMap(color ? { "--moments-on": color } : {})}
       aria-pressed=${active ? "true" : "false"}
       title=${active ? `${name}: tap to turn off` : name}
       @pointerdown=${(e: PointerEvent) => this.onPointerDown(e, entity)}
@@ -187,9 +198,9 @@ export class MomentsAreaMoments extends MomentsElement {
     return html`<div class="chips${motionOn(this, c) ? " motion" : ""}" role="group" aria-label="Moments">
       ${c.show_default === false
         ? nothing
-        : this.chip(d.name ?? "Default", d.icon ?? "mdi:lightbulb-auto", dOn, runList(d.run)[0], () => this.tapDefault(dOn))}
+        : this.chip(d.name ?? "Default", d.icon ?? "mdi:lightbulb-auto", d.color, dOn, runList(d.run)[0], () => this.tapDefault(dOn))}
       ${(c.moments ?? []).map((m, i) =>
-        this.chip(m.name, m.icon ?? "mdi:creation", i === active, runList(m.run)[0], () => this.tapMoment(i, i === active)),
+        this.chip(m.name, m.icon ?? "mdi:creation", m.color, i === active, runList(m.run)[0], () => this.tapMoment(i, i === active)),
       )}
     </div>`;
   }
@@ -207,6 +218,8 @@ export class MomentsAreaMoments extends MomentsElement {
         gap: 8px;
       }
       .chip {
+        /* Re-derived here so a chip's own color also sets its text shade. */
+        --moments-on-fg: color-mix(in srgb, var(--moments-on) 22%, black);
         display: inline-flex;
         align-items: center;
         gap: 8px;

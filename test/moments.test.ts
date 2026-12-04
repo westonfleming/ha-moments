@@ -136,6 +136,8 @@ describe("validateAreaMoments", () => {
     expect(() => validateAreaMoments({ moments: [{ name: "Movie" } as any] })).toThrow(/"Movie" needs run/);
     expect(() => validateAreaMoments({ default: 3 as any })).toThrow(/default must be/);
     expect(validateAreaMoments({ default: "scene.a" })).toBeTruthy();
+    expect(() => validateAreaMoments({ moments: [{ name: "Movie", run: "scene.a", color: 3 as any }] })).toThrow(/color of "Movie"/);
+    expect(() => validateAreaMoments({ default: { run: "scene.a", color: "" }, moments: [] })).toThrow(/default color/);
   });
 });
 
@@ -176,6 +178,15 @@ describe("moments-area-moments card", () => {
   it("hides the default chip with show_default: false", async () => {
     const card = await mount({ ...config, show_default: false }, setup({}));
     expect(chips(card)).toHaveLength(2);
+    card.remove();
+  });
+
+  it("colours each chip with its own color, and the rest with the theme's", async () => {
+    const card = await mount(
+      { ...config, default: { name: "Natural", run: "scene.natural", color: "#e39a2d" }, moments: [{ name: "Movie", run: "scene.movie", color: "#5257e0" }, { name: "Relax", run: "scene.relax" }] },
+      setup({}),
+    );
+    expect(chips(card).map((b) => b.style.getPropertyValue("--moments-on"))).toEqual(["#e39a2d", "#5257e0", ""]);
     card.remove();
   });
 });
