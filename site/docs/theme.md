@@ -23,6 +23,7 @@ The cards look right in any theme. The Moments theme gives the whole dashboard, 
 | `moments-tile-surface` | `solid`, `frosted` or `glass`, for every card without `surface`. |
 | `moments-tile-opacity` | 0–1, how much card colour shows on frosted and glass cards. |
 | `moments-tile-blur` | The blur behind frosted and glass cards, in px. |
+| `moments-motion` | `"off"` turns [motion](#motion) off for every card. Default: on. |
 | `ha-card-border-radius` | Corner radius for every card. The theme uses `22px`. |
 
 ## Backdrops
@@ -71,3 +72,17 @@ views:
 ```
 
 See all eight in the [gallery](../gallery.html#theme), or switch between them on the [home page](../index.html).
+
+## Motion
+
+Every card moves a little, so the dashboard feels alive without getting in the way. It's on by default.
+
+- **Cards ease in** as a view opens.
+- **Tap feedback:** tiles, area cards and moment chips press in and spring back. Switching something on with a `toggle` tile sends a glow out from your finger.
+- **State changes:** tile colours, icons and progress bars ease between states instead of snapping.
+- **Moments:** a ring of light runs out from a chip as its moment starts, and the lit chip glows gently.
+- **Occupancy:** an area card's photo blooms into colour when someone arrives and fades slowly when the area clears.
+- **Opening an area:** an area card swells briefly when tapped, then Home Assistant opens the view as usual.
+- **Things that are on** breathe gently on their tiles.
+
+All of it happens inside the cards. Moments doesn't change how Home Assistant switches views. With Reduce Motion on (iOS, iPadOS, macOS, Android or Windows), colours and fades stay but nothing moves. To turn motion off for every card, set `moments-motion: "off"` in your theme. To turn it off for one card, give that card `motion: false`.

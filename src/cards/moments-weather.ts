@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { panel, tokens } from "../styles/tokens";
 import { fireMoreInfo, isEntityId } from "../helpers";
 import { formatDay, formatNumber, formatWeekday } from "../format";
@@ -20,7 +21,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Today in detail, then the next days with rain, wind and gusts, and a low-to-high bar. */
 @customElement("moments-weather")
-export class MomentsWeather extends LitElement {
+export class MomentsWeather extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: WeatherConfig;
   @state() private forecast?: ForecastDay[];

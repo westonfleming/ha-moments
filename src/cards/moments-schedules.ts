@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { tokens } from "../styles/tokens";
 import { callWithFeedback, fireMoreInfo, haptic, navigate } from "../helpers";
 import {
@@ -30,7 +31,7 @@ const LONG_PRESS_MS = 500;
 
 /** Quiet list of schedules whose times live in helpers; edits the helpers, never the automation. */
 @customElement("moments-schedules")
-export class MomentsSchedules extends LitElement {
+export class MomentsSchedules extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: SchedulesConfig;
   @state() private open?: string;

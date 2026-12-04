@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { tokens } from "../styles/tokens";
 import { resolveSurface, surfaceStyles, validateSurface, type SurfaceConfig } from "../styles/surface";
@@ -106,7 +107,7 @@ export const validateAreaOptions = (card: string, config: Partial<AreaHeaderConf
 
 /** The banner at the top of an area view: who's there, the area's readings, alerts and an all-lights switch. */
 @customElement("moments-area-header")
-export class MomentsAreaHeader extends LitElement {
+export class MomentsAreaHeader extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: AreaHeaderConfig;
 

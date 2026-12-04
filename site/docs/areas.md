@@ -35,6 +35,7 @@ The photo is the area's picture from **Settings → Areas**, or set `image` to a
 | `occupancy_icon` | `true` adds an occupancy icon beside the name (hover it for how long). Default `false`. |
 | `icon_style` | `glow` or `crisp` for the occupancy icon. Default: the theme's `moments-icon-style`, else `glow`. |
 | `navigation_path` | The view a tap opens. Default: the area id, so name each area view's path after its area. `false`: no tap. |
+| `motion` | `false` turns this card's [motion](theme.md#motion) off. |
 
 ## moments-floor-heading
 

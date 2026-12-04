@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { tokens } from "../styles/tokens";
 import { callWithFeedback, domainOf, fireMoreInfo } from "../helpers";
 import { groupOnNow, onNowFor, type OnNowItem } from "../exceptions";
@@ -25,7 +26,7 @@ const isStringList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x
 
 /** Everything that is on or open right now. Shrinks to nothing as the house goes quiet. */
 @customElement("moments-on-now")
-export class MomentsOnNow extends LitElement {
+export class MomentsOnNow extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: OnNowConfig;
   @state() private pending = new Map<string, Pending>();

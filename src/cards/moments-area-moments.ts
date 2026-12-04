@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement, canMove, motionOn, validateMotion, type MotionConfig } from "../motion";
 import { tokens } from "../styles/tokens";
 import { callWithFeedback, domainOf, fireMoreInfo, haptic } from "../helpers";
 import {
@@ -16,7 +17,7 @@ import {
 import type { ServiceCall } from "../moments";
 import type { HomeAssistant, LovelaceCardConfig } from "../types";
 
-type Config = AreaMomentsConfig & LovelaceCardConfig;
+type Config = AreaMomentsConfig & LovelaceCardConfig & MotionConfig;
 
 const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE = 10;
@@ -27,7 +28,7 @@ const MOVE_TOLERANCE = 10;
  * and its lights off. Areas with only a default show nothing.
  */
 @customElement("moments-area-moments")
-export class MomentsAreaMoments extends LitElement {
+export class MomentsAreaMoments extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: Config;
   @state() private tick = 0;
@@ -50,6 +51,7 @@ export class MomentsAreaMoments extends LitElement {
   }
 
   setConfig(config: Config) {
+    validateMotion("moments-area-moments", config);
     this.config = validateAreaMoments(config) as Config;
   }
 
@@ -127,7 +129,34 @@ export class MomentsAreaMoments extends LitElement {
       e.preventDefault();
       return;
     }
+    const chip = e.currentTarget as HTMLElement;
+    if (!chip.classList.contains("on") && canMove(this, this.config)) this.ripple(chip);
     tap();
+  }
+
+  /** A ring of light running out from a chip as its moment starts. */
+  private ripple(chip: HTMLElement) {
+    const wrap = this.renderRoot.querySelector(".chips") as HTMLElement | null;
+    if (!wrap || typeof chip.animate !== "function") return;
+    const w = wrap.getBoundingClientRect();
+    const r = chip.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 3;
+    const ring = document.createElement("span");
+    ring.className = "ripple";
+    Object.assign(ring.style, {
+      width: `${size}px`,
+      height: `${size}px`,
+      left: `${r.left - w.left + r.width / 2 - size / 2}px`,
+      top: `${r.top - w.top + r.height / 2 - size / 2}px`,
+    });
+    wrap.append(ring);
+    ring.animate(
+      [
+        { transform: "scale(0.2)", opacity: 0.9 },
+        { transform: "scale(1)", opacity: 0 },
+      ],
+      { duration: 900, easing: "cubic-bezier(.2,.7,.3,1)" },
+    ).onfinish = () => ring.remove();
   }
 
   private chip(name: string, icon: string, active: boolean, entity: string | undefined, tap: () => void) {
@@ -155,7 +184,7 @@ export class MomentsAreaMoments extends LitElement {
     const active = activeMoment(this.hass, c, now);
     const d = defaultOf(c);
     const dOn = active === -1 && defaultActive(this.hass, c, now);
-    return html`<div class="chips" role="group" aria-label="Moments">
+    return html`<div class="chips${motionOn(this, c) ? " motion" : ""}" role="group" aria-label="Moments">
       ${c.show_default === false
         ? nothing
         : this.chip(d.name ?? "Default", d.icon ?? "mdi:lightbulb-auto", dOn, runList(d.run)[0], () => this.tapDefault(dOn))}
@@ -172,6 +201,7 @@ export class MomentsAreaMoments extends LitElement {
         display: block;
       }
       .chips {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
@@ -210,12 +240,45 @@ export class MomentsAreaMoments extends LitElement {
       .chip.on ha-icon {
         color: inherit;
       }
+      /* Motion: chips spring back, a ring runs out from a starting moment, the lit chip glows gently. */
+      .motion .chip {
+        transition:
+          transform 0.5s cubic-bezier(0.3, 1.6, 0.45, 1),
+          background-color 0.45s ease,
+          color 0.45s ease,
+          box-shadow 0.45s ease;
+      }
+      .motion .chip:active {
+        transition-duration: 0.12s, 0.45s, 0.45s, 0.45s;
+      }
+      .motion .chip.on {
+        animation: moments-chip-glow 3.6s ease-in-out infinite;
+      }
+      @keyframes moments-chip-glow {
+        50% {
+          box-shadow: 0 6px 30px color-mix(in srgb, var(--moments-on) 55%, transparent);
+        }
+      }
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--moments-on) 45%, transparent) 0,
+          color-mix(in srgb, var(--moments-on) 20%, transparent) 50%,
+          transparent 70%
+        );
+      }
       @media (prefers-reduced-motion: reduce) {
         .chip {
           transition: none;
         }
         .chip:active {
           transform: none;
+        }
+        .motion .chip.on {
+          animation: none;
         }
       }
     `,
