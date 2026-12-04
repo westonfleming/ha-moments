@@ -29,7 +29,7 @@ Only full releases show up by default. Pre-releases (betas) appear once you enab
 1. Download `ha-moments.js` from the latest [release](https://github.com/westonfleming/ha-moments/releases).
 2. Copy it to `/config/www/ha-moments.js` on your Home Assistant (the **File editor** or **Samba share** add-on both work on an HA Green). Create the `www` folder if it doesn't exist, then restart Home Assistant once so it serves the folder.
 3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. If you don't see Resources, turn on **Advanced mode** in your user profile first.
-4. Enter URL `/local/ha-moments.js?v=0.4.0`, type **JavaScript module**, and save.
+4. Enter URL `/local/ha-moments.js?v=0.5.0`, type **JavaScript module**, and save.
 
 To update a manual install, replace the file and bump the `?v=` number in the resource URL so the apps fetch the new version.
 
