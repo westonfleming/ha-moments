@@ -500,6 +500,7 @@ show_default: true                # false hides the default chip
 moments:
   - name: Movie                   # lit: its lights are on and untouched since it started
     icon: mdi:movie-open
+    color: "#5257e0"              # its colour while lit (default: the theme's on colour)
     run: scene.living_room_movie
   - name: Reading
     icon: mdi:book-open-variant
@@ -507,6 +508,7 @@ moments:
     lights: [light.living_room_lamp]     # the lights this moment sets
   - name: Dinner
     icon: mdi:silverware-fork-knife
+    color: "#df6a38"
     run: [scene.living_room_dinner, script.dining_music]   # a list runs in order
     dynamic: true                 # changes its lights itself, so only switching off ends it
   - name: Party

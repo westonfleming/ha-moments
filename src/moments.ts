@@ -44,6 +44,8 @@ export type RunTarget = string | string[];
 export interface Moment {
   name: string;
   icon?: string;
+  /** The chip's colour while lit, and its glow and ring: any CSS colour. Default: the theme's "on" colour. */
+  color?: string;
   /** What starts the moment. Scenes and scripts turn on, automations trigger, buttons press. */
   run: RunTarget;
   /** Lights the moment sets. Found from its scene, the card's `lights` or the area otherwise. */
@@ -63,6 +65,8 @@ export interface AreaDefault {
   /** Chip name (default "Default"). */
   name?: string;
   icon?: string;
+  /** The chip's colour while lit: any CSS colour. Default: the theme's "on" colour. */
+  color?: string;
   /** What the default chip runs. Without it, the chip turns the area's lights on. */
   run?: RunTarget;
 }
@@ -229,12 +233,14 @@ export const validateAreaMoments = (c: AreaMomentsConfig | undefined): AreaMomen
   if (d !== undefined && !isTarget(d)) {
     if (typeof d !== "object" || Array.isArray(d)) throw new Error(`${tag}: default must be an entity, a list, or { name, run }`);
     if (d.run !== undefined && !isTarget(d.run)) throw new Error(`${tag}: default run must be an entity id or a list of them`);
+    if (d.color !== undefined && (typeof d.color !== "string" || !d.color)) throw new Error(`${tag}: default color must be a CSS colour, e.g. "#5257e0"`);
   }
   if (c.moments !== undefined && !Array.isArray(c.moments)) throw new Error(`${tag}: moments must be a list`);
   (c.moments ?? []).forEach((m: any, n) => {
     if (!m || typeof m.name !== "string" || !m.name) throw new Error(`${tag}: moment ${n + 1} needs a name`);
     if (!isTarget(m.run)) throw new Error(`${tag}: moment "${m.name}" needs run: an entity id or a list, e.g. run: scene.movie`);
     if (m.lights !== undefined && !Array.isArray(m.lights)) throw new Error(`${tag}: lights of "${m.name}" must be a list`);
+    if (m.color !== undefined && (typeof m.color !== "string" || !m.color)) throw new Error(`${tag}: color of "${m.name}" must be a CSS colour, e.g. "#5257e0"`);
   });
   if (!c.moments?.length && d === undefined) throw new Error(`${tag}: add a default or at least one moment`);
   return c;

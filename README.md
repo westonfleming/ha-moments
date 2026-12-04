@@ -29,7 +29,7 @@ Only full releases show up by default. Pre-releases (betas) appear once you enab
 1. Download `ha-moments.js` from the latest [release](https://github.com/westonfleming/ha-moments/releases).
 2. Copy it to `/config/www/ha-moments.js` on your Home Assistant (the **File editor** or **Samba share** add-on both work on an HA Green). Create the `www` folder if it doesn't exist, then restart Home Assistant once so it serves the folder.
 3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. If you don't see Resources, turn on **Advanced mode** in your user profile first.
-4. Enter URL `/local/ha-moments.js?v=0.5.0`, type **JavaScript module**, and save.
+4. Enter URL `/local/ha-moments.js?v=0.5.1`, type **JavaScript module**, and save.
 
 To update a manual install, replace the file and bump the `?v=` number in the resource URL so the apps fetch the new version.
 
@@ -99,6 +99,7 @@ default:
 moments:
   - name: Movie
     icon: mdi:movie-open
+    color: "#5257e0"
     run: scene.living_room_movie
   - name: Bedtime
     icon: mdi:bed
@@ -112,6 +113,7 @@ moments:
 | `lights` | Lights a moment sets, on a moment or on the card. Found from the moment's scene (its members or Hue room), then the area, otherwise. |
 | `active_entity` / `active_state` | For a moment the lights can't tell: active while this entity is `on` (or `active_state`; for a select, the option with the moment's name). |
 | `dynamic` | The moment changes its lights by itself, so only switching them off ends it. Hue dynamic scenes are detected. |
+| `color` | A moment's colour while lit, on a moment or on `default`: any CSS colour, e.g. `"#5257e0"`. Its icon, glow and starting ring take it too. Default: the theme's `state-light-active-color`. |
 | `show_default` | `false` hides the default chip. |
 | `motion` | `false` turns this card's [motion](#motion) off. |
 

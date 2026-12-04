@@ -1,6 +1,6 @@
 {
   "name": "ha-moments",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "Cards, animated icons, a theme and backdrops for composing Home Assistant dashboards.",
   "license": "MIT",
