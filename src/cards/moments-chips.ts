@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { tokens } from "../styles/tokens";
 import { fireMoreInfo, haptic } from "../helpers";
 import { chipsFor, type Chip } from "../exceptions";
@@ -20,7 +21,7 @@ const isStringList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x
 
 /** Exceptions only: open doors, low batteries, problems. Renders nothing when all is well. */
 @customElement("moments-chips")
-export class MomentsChips extends LitElement {
+export class MomentsChips extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: ChipsConfig;
   @state() private now = new Date();

@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { tokens } from "../styles/tokens";
 import { haptic, navigate } from "../helpers";
 import { greeting, timeOfDay } from "../context/time-of-day";
@@ -91,7 +92,7 @@ const isEntityId = (v: unknown) => typeof v === "string" && /^[a-z0-9_]+\.[a-z0-
 
 /** Greeting, time and a one-line read of the house. */
 @customElement("moments-header")
-export class MomentsHeader extends LitElement {
+export class MomentsHeader extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: HeaderConfig;
   @state() private now = new Date();

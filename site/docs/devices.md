@@ -42,6 +42,7 @@ cards:
 | `dry_below`, `humid_above` | Humidity thresholds in %. Default 30 and 60. |
 | `fair_above`, `poor_above` | Air quality thresholds. Default per device class (CO₂ 800 and 1200 ppm, PM2.5 12 and 35 µg/m³). |
 | `tap_action` | `more-info` (default), `toggle` or `none`. |
+| `motion` | `false` turns this tile's [motion](theme.md#motion) off. Default: on, unless the theme sets `moments-motion: "off"`. |
 
 ### An appliance on a tile
 

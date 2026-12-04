@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { tokens } from "../styles/tokens";
 import { resolveSurface, surfaceStyles, validateSurface, type SurfaceConfig } from "../styles/surface";
@@ -24,7 +25,7 @@ const TREND_WORD = { rising: "Rising", falling: "Falling", steady: "Steady" } as
 
 /** One reading, value first: a big number, a status word and an optional sparkline. */
 @customElement("moments-metric")
-export class MomentsMetric extends LitElement {
+export class MomentsMetric extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: MetricConfig;
   private history = new HistoryLoader(this);

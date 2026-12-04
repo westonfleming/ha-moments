@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement, canMove, glowFrom, motionOn, motionStyles, press, release, reducedMotion, validateMotion, type MotionConfig } from "../motion";
 import { tokens } from "../styles/tokens";
 import { resolveSurface, surfaceStyles, validateSurface, type SurfaceConfig } from "../styles/surface";
 import { callWithFeedback, domainOf, fireMoreInfo, isEntityId, nameOf } from "../helpers";
@@ -8,7 +9,7 @@ import { ICONS, ICON_CSS, ICON_SETS } from "../icons/generated";
 import { inferIconSet, isBlindStep, resolveIconState, tintFor, type ResolveOptions } from "../icons/resolve";
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from "../types";
 
-export interface TileConfig extends LovelaceCardConfig, SurfaceConfig, ResolveOptions {
+export interface TileConfig extends LovelaceCardConfig, SurfaceConfig, ResolveOptions, MotionConfig {
   entity: string;
   name?: string;
   /** Which Moments icon to draw, e.g. dishwasher. Default: picked from the entity's domain and device class. */
@@ -94,10 +95,11 @@ const setBlind = (root: Element, step: number) => {
 
 /** One device: a Moments icon that follows its state, its name, and a state line with optional extras. */
 @customElement("moments-tile")
-export class MomentsTile extends LitElement {
+export class MomentsTile extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: TileConfig;
   private shownIcon?: string;
+  private touch?: { x: number; y: number };
 
   static getStubConfig(hass: HomeAssistant) {
     const entity = Object.keys(hass?.states ?? {}).find((id) => id.startsWith("light.")) ?? "light.kitchen";
@@ -122,6 +124,7 @@ export class MomentsTile extends LitElement {
     if (config.tap_action !== undefined && !["more-info", "toggle", "none"].includes(config.tap_action))
       throw new Error("moments-tile: tap_action must be more-info, toggle or none");
     validateSurface("moments-tile", config);
+    validateMotion("moments-tile", config);
     this.config = config;
     this.shownIcon = undefined;
   }
@@ -150,8 +153,13 @@ export class MomentsTile extends LitElement {
   private onTap() {
     const c = this.config;
     if (c.tap_action === "none") return;
-    if (c.tap_action === "toggle") callWithFeedback(this, this.hass, "homeassistant", "toggle", { entity_id: c.entity });
-    else fireMoreInfo(this, c.entity);
+    if (c.tap_action === "toggle") {
+      // Switching something on: a glow spreads from the finger.
+      const e = this.entity;
+      const card = this.renderRoot.querySelector("ha-card") as HTMLElement | null;
+      if (card && this.touch && e && ["off", "closed"].includes(e.state) && canMove(this, c)) glowFrom(card, this.touch.x, this.touch.y);
+      callWithFeedback(this, this.hass, "homeassistant", "toggle", { entity_id: c.entity });
+    } else fireMoreInfo(this, c.entity);
   }
 
   protected render() {
@@ -166,11 +174,18 @@ export class MomentsTile extends LitElement {
     const name = this.config.name ?? (e ? nameOf(e) : this.config.entity);
     return html`
       <ha-card
-        class="${surface}${dark}${tint ? " active" : ""}"
+        class="${surface}${dark}${tint ? " active" : ""}${motionOn(this, this.config) ? " motion" : ""}"
         style="${style};${tint ? `--tint:${tint}` : ""}"
         role="button"
         tabindex="0"
         aria-label="${name}, ${parts.join(", ")}"
+        @pointerdown=${(ev: PointerEvent) => {
+          press(ev);
+          this.touch = { x: ev.clientX, y: ev.clientY };
+        }}
+        @pointerup=${release}
+        @pointercancel=${release}
+        @pointerleave=${release}
         @click=${this.onTap}
         @keydown=${(ev: KeyboardEvent) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), this.onTap())}
       >
@@ -208,17 +223,27 @@ export class MomentsTile extends LitElement {
     }
     host.innerHTML = ICONS[icon.style as "glow" | "crisp"][`${icon.set}/${icon.state}`] ?? "";
     this.shownIcon = icon.key;
+    // A new state's icon eases in (a fade only under Reduce Motion).
+    if (prev && motionOn(this, this.config) && typeof (host as HTMLElement).animate === "function")
+      (host as HTMLElement).animate(
+        reducedMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "none" }],
+        { duration: 340, easing: "cubic-bezier(.3,1.3,.5,1)" },
+      );
   }
 
   static styles = [
     tokens,
     surfaceStyles,
+    motionStyles,
     unsafeCSS(ICON_CSS),
     css`
       :host {
         display: block;
       }
       ha-card {
+        position: relative;
+        overflow: hidden;
+        touch-action: manipulation;
         height: 100%;
         box-sizing: border-box;
         display: grid;
@@ -298,6 +323,25 @@ export class MomentsTile extends LitElement {
         font-weight: 600;
         color: var(--tint, var(--moments-muted));
         font-variant-numeric: tabular-nums;
+      }
+      /* Motion: badge colour, progress and state ease between values; things that are on breathe gently. */
+      .motion .badge {
+        transition:
+          background-color 0.45s ease,
+          color 0.45s ease;
+      }
+      .motion .fill {
+        transition:
+          width 0.7s cubic-bezier(0.3, 0.9, 0.3, 1),
+          background-color 0.45s ease;
+      }
+      .motion.active .badge {
+        animation: moments-breathe 4.5s ease-in-out infinite;
+      }
+      .badge,
+      .text {
+        position: relative;
+        z-index: 1;
       }
       .hm-shade,
       .hm-bar {

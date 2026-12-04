@@ -10,6 +10,7 @@ moments:
   # Defaults for moments-tile; any card can override them.
   moments-icon-style: glow          # glow | crisp
   moments-tile-surface: solid       # solid | frosted | glass
+  moments-motion: "on"              # "on" | "off": card motion (Reduce Motion is always respected)
   # Backdrops: copy the backdrops folder from the release to /config/www/moments/backdrops/,
   # then swap a mode's lovelace-background for, e.g.:
   #   lovelace-background: center / cover no-repeat url("/local/moments/backdrops/aurora-dark.svg")

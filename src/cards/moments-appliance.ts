@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { panel, tokens } from "../styles/tokens";
 import { fireMoreInfo, isEntityId, nameOf } from "../helpers";
 import { formatDay, formatNumber, formatSpan, formatTime, startOfDay } from "../format";
@@ -34,7 +35,7 @@ const stateText = (s?: string) =>
 
 /** An appliance's current program with progress and finish time, then its recent runs. */
 @customElement("moments-appliance")
-export class MomentsAppliance extends LitElement {
+export class MomentsAppliance extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: ApplianceConfig;
   private history = new HistoryLoader(this);

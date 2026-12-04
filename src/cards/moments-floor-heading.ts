@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { tokens } from "../styles/tokens";
 import { headerModel } from "./moments-area-header";
 import type { HomeAssistant, LovelaceCardConfig } from "../types";
@@ -50,7 +51,7 @@ export const floorSummary = (hass: HomeAssistant, areaIds: string[], now = Date.
 
 /** A floor's title and a one-line summary of its areas, for grouping area cards on a home view. */
 @customElement("moments-floor-heading")
-export class MomentsFloorHeading extends LitElement {
+export class MomentsFloorHeading extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: FloorHeadingConfig;
 

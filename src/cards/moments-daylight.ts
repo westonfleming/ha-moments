@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { panel, tokens } from "../styles/tokens";
 import { fireMoreInfo, isEntityId } from "../helpers";
 import { formatNumber, formatTime, startOfDay } from "../format";
@@ -59,7 +60,7 @@ const log10 = (v: number) => Math.log(Math.max(1, v)) / Math.LN10;
 
 /** Today's outdoor light on a log scale, the dark line, and when it got dark or light. */
 @customElement("moments-daylight")
-export class MomentsDaylight extends LitElement {
+export class MomentsDaylight extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: DaylightConfig;
   private history = new HistoryLoader(this);

@@ -50,6 +50,7 @@ An area with moments but no default shows just the moments, and an area with onl
 | `active_entity`, `active_state` | For a moment the lights can't tell: active while this entity is `on` (or `active_state`; for a select, the option with the moment's name). |
 | `dynamic` | The moment changes its lights by itself, so only switching them off ends it. Hue dynamic scenes are detected. |
 | `show_default` | `false` hides the default chip. |
+| `motion` | `false` turns this card's [motion](theme.md#motion) off. |
 
 ## Scripts behind moments
 

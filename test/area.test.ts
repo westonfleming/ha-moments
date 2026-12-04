@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import "../src/ha-moments";
 import { areaImage, type MomentsArea } from "../src/cards/moments-area";
 import { areasOnFloor, floorSummary, type MomentsFloorHeading } from "../src/cards/moments-floor-heading";
@@ -131,8 +131,25 @@ describe("moments-area", () => {
     let fired = 0;
     window.addEventListener("location-changed", () => fired++, { once: true });
     el.shadowRoot!.querySelector<HTMLElement>("ha-card")!.click();
-    expect(fired).toBe(1);
+    // The card swells for a moment first, then opens the view.
+    await vi.waitFor(() => expect(fired).toBe(1));
     expect(location.pathname).toBe("/home/living");
+    el.remove();
+  });
+  it("opens at once with motion off", async () => {
+    history.replaceState(null, "", "/home/overview");
+    const el = await make({ area: "living", motion: false });
+    expect(el.shadowRoot!.querySelector("ha-card")!.className).not.toContain("motion");
+    let fired = 0;
+    window.addEventListener("location-changed", () => fired++, { once: true });
+    el.shadowRoot!.querySelector<HTMLElement>("ha-card")!.click();
+    expect(fired).toBe(1);
+    el.remove();
+  });
+  it("animates by default and checks the motion option", async () => {
+    const el = await make({ area: "living" });
+    expect(el.shadowRoot!.querySelector("ha-card")!.className).toContain("motion");
+    expect(() => (el as any).setConfig({ area: "living", motion: "yes" })).toThrow(/motion must be true or false/);
     el.remove();
   });
 });

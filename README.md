@@ -113,8 +113,23 @@ moments:
 | `active_entity` / `active_state` | For a moment the lights can't tell: active while this entity is `on` (or `active_state`; for a select, the option with the moment's name). |
 | `dynamic` | The moment changes its lights by itself, so only switching them off ends it. Hue dynamic scenes are detected. |
 | `show_default` | `false` hides the default chip. |
+| `motion` | `false` turns this card's [motion](#motion) off. |
 
 A moment is active while its lights are on and nobody has adjusted or switched them since it started, while its script runs, or while `active_entity` says so. Running the default ends it. Tapping a lit chip, moment or default, turns it off: its running scripts stop and its lights go off. An area with moments but no default shows just the moments, and an area with only a default shows nothing.
+
+### Motion
+
+Every card moves a little, so the dashboard feels alive without getting in the way. It's on by default.
+
+- **Cards ease in** as a view opens.
+- **Tap feedback:** tiles, area cards and moment chips press in and spring back. Switching something on with a `toggle` tile sends a glow out from your finger.
+- **State changes:** tile colours, icons and progress bars ease between states instead of snapping.
+- **Moments:** a ring of light runs out from a chip as its moment starts, and the lit chip glows gently.
+- **Occupancy:** an area card's photo blooms into colour when someone arrives and fades slowly when the area clears.
+- **Opening an area:** an area card swells briefly when tapped, then Home Assistant opens the view as usual.
+- **Things that are on** breathe gently on their tiles.
+
+All of it happens inside the cards. Moments doesn't change how Home Assistant switches views. With Reduce Motion on (iOS, iPadOS, macOS, Android or Windows), colours and fades stay but nothing moves. To turn motion off for every card, set `moments-motion: "off"` in your theme. To turn it off for one card, give that card `motion: false`.
 
 ### Schedules and time of day
 
@@ -193,6 +208,7 @@ Everything beyond `entity` is optional, and anything a device can't report is si
 | `dry_below`, `humid_above` | Humidity thresholds in %. Default 30 and 60. |
 | `fair_above`, `poor_above` | Air quality thresholds. Default per device class (CO₂ 800 and 1200 ppm, PM2.5 12 and 35 µg/m³). |
 | `tap_action` | `more-info` (default), `toggle` or `none`. |
+| `motion` | `false` turns this tile's [motion](#motion) off. Default: on, unless the theme sets `moments-motion: "off"`. |
 
 ### Metrics and area headers
 
@@ -213,6 +229,7 @@ Everything beyond `entity` is optional, and anything a device can't report is si
 | `occupancy_icon` | `true` adds an occupancy icon beside the name (hover it for how long). Default `false`. |
 | `icon_style` | `glow` or `crisp` for the occupancy icon. Default: the theme's `moments-icon-style`, else `glow`. |
 | `navigation_path` | The view a tap opens. Default: the area id, so name each area view's path after its area. `false`: no tap. |
+| `motion` | `false` turns this card's [motion](#motion) off. |
 
 `moments-floor-heading` takes `floor` (a floor id from **Settings → Areas → Floors**) or `areas`, plus `name` and `summary: false` to hide the line.
 

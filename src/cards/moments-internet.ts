@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { panel, tokens } from "../styles/tokens";
 import { fireMoreInfo, isEntityId } from "../helpers";
 import { formatDay, formatNumber, formatSpan, formatTime, formatWeekday, startOfDay } from "../format";
@@ -34,7 +35,7 @@ export const outages = (points: Point[], now: number): Period[] =>
 
 /** Internet status, latest speeds, a chart of download speed and recent outages. */
 @customElement("moments-internet")
-export class MomentsInternet extends LitElement {
+export class MomentsInternet extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: InternetConfig;
   private history = new HistoryLoader(this, 10 * 60_000);

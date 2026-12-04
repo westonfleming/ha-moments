@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement, canMove, motionOn, motionStyles, press, release, swell, validateMotion, type MotionConfig } from "../motion";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { tokens } from "../styles/tokens";
 import { resolveSurface, surfaceStyles, validateSurface } from "../styles/surface";
@@ -12,7 +13,7 @@ import type { HomeAssistant } from "../types";
 export type ImageStyle = "wash" | "edge" | "full" | "none";
 const IMAGE_STYLES: ImageStyle[] = ["wash", "edge", "full", "none"];
 
-export interface AreaCardConfig extends AreaHeaderConfig {
+export interface AreaCardConfig extends AreaHeaderConfig, MotionConfig {
   /** Picture URL. Default: the area's own picture. false hides it. */
   image?: string | false;
   /** How the photo sits behind the content. Default wash. */
@@ -41,7 +42,7 @@ const cssUrl = (u: string) => `url("${u.replace(/["\\\n]/g, (ch) => encodeURICom
 
 /** An area on the home view: name, presence, temperature, lights on and alerts, over an optional faded photo. Taps open the area's view. */
 @customElement("moments-area")
-export class MomentsArea extends LitElement {
+export class MomentsArea extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: AreaCardConfig;
 
@@ -66,6 +67,7 @@ export class MomentsArea extends LitElement {
     if (config.navigation_path !== undefined && config.navigation_path !== false && typeof config.navigation_path !== "string")
       throw new Error("moments-area: navigation_path must be a path or false");
     validateSurface("moments-area", config);
+    validateMotion("moments-area", config);
     this.config = config;
   }
 
@@ -82,9 +84,34 @@ export class MomentsArea extends LitElement {
     return p === false ? undefined : p ?? this.config.area;
   }
 
+  /** Whether someone was there at the last render, to bloom the photo when someone arrives. */
+  private wasOccupied?: boolean;
+
   private open = () => {
-    if (this.path) navigate(this.path);
+    const path = this.path;
+    if (!path) return;
+    // A short swell, then Home Assistant opens the view as usual.
+    const card = this.renderRoot.querySelector("ha-card") as HTMLElement | null;
+    if (card && canMove(this, this.config)) swell(card).then(() => navigate(path));
+    else navigate(path);
   };
+
+  protected updated() {
+    const card = this.renderRoot.querySelector("ha-card");
+    if (!card) return;
+    const occupied = card.classList.contains("occupied");
+    const img = card.querySelector(".img") as HTMLElement | null;
+    if (this.wasOccupied === false && occupied && img && canMove(this, this.config) && typeof img.animate === "function")
+      img.animate(
+        [
+          { transform: "scale(1.03)" },
+          { transform: "scale(1.08)", filter: "saturate(1.5) brightness(1.15) blur(0)", offset: 0.35 },
+          { transform: "scale(1.03)" },
+        ],
+        { duration: 1800, easing: "ease-out" },
+      );
+    this.wasOccupied = occupied;
+  }
 
   protected render() {
     if (!this.config || !this.hass) return nothing;
@@ -109,11 +136,15 @@ export class MomentsArea extends LitElement {
       : nothing;
     return html`
       <ha-card
-        class="${surface}${dark} ${style}${occupied ? " occupied" : ""}${dim ? " empty" : ""}"
+        class="${surface}${dark} ${style}${occupied ? " occupied" : ""}${dim ? " empty" : ""}${motionOn(this, c) ? " motion" : ""}"
         style="${surfaceStyle}"
         role=${this.path ? "link" : nothing}
         tabindex=${this.path ? "0" : nothing}
         aria-label="${m.name}${m.presence ? `, ${m.presence.text}` : ""}${temp ? `, ${temp.text}` : ""}"
+        @pointerdown=${press}
+        @pointerup=${release}
+        @pointercancel=${release}
+        @pointerleave=${release}
         @click=${this.open}
         @keydown=${(ev: KeyboardEvent) => ev.key === "Enter" && this.open()}
       >
@@ -139,6 +170,7 @@ export class MomentsArea extends LitElement {
   static styles = [
     tokens,
     surfaceStyles,
+    motionStyles,
     unsafeCSS(ICON_CSS),
     css`
       :host {
@@ -172,6 +204,20 @@ export class MomentsArea extends LitElement {
         transition:
           opacity 0.6s ease,
           filter 0.6s ease;
+      }
+      /* Motion: the photo blooms into colour when someone arrives and fades slowly when the area clears. */
+      .motion .img {
+        transition:
+          opacity 1.5s ease,
+          filter 1.5s ease;
+      }
+      .motion.press {
+        transform: scale(0.975);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .motion.press {
+          transform: none;
+        }
       }
       /* Someone is there: more of the photo, in fuller colour. */
       .occupied .img {

@@ -180,6 +180,27 @@ describe("moments-tile", () => {
     expect(() => el.setConfig({ type: "x", entity: "light.a", surface: "chrome" } as any)).toThrow(/surface/);
     expect(() => el.setConfig({ type: "x", entity: "light.a", opacity: 2 } as any)).toThrow(/opacity/);
     expect(() => el.setConfig({ type: "x", entity: "light.a", progress: "half" } as any)).toThrow(/progress/);
+    expect(() => el.setConfig({ type: "x", entity: "light.a", motion: "off" } as any)).toThrow(/motion/);
+  });
+  it("animates by default; motion: false turns it off", async () => {
+    const on = make({ entity: "light.k" }, { "light.k": "on" });
+    await on.updateComplete;
+    expect(on.shadowRoot!.querySelector("ha-card")!.className).toContain("motion");
+    const off = make({ entity: "light.k", motion: false }, { "light.k": "on" });
+    await off.updateComplete;
+    expect(off.shadowRoot!.querySelector("ha-card")!.className).not.toContain("motion");
+    on.remove();
+    off.remove();
+  });
+  it("marks the card while it is pressed", async () => {
+    const el = make({ entity: "light.k", tap_action: "toggle" }, { "light.k": "off" });
+    await el.updateComplete;
+    const card = el.shadowRoot!.querySelector("ha-card")!;
+    card.dispatchEvent(new PointerEvent("pointerdown", { button: 0, clientX: 5, clientY: 5 }));
+    expect(card.classList.contains("press")).toBe(true);
+    card.dispatchEvent(new PointerEvent("pointerup"));
+    expect(card.classList.contains("press")).toBe(false);
+    el.remove();
   });
   it("draws the icon for the current state and the surface class", async () => {
     const el = make({ entity: "light.k", surface: "glass", opacity: 0.3 }, { "light.k": ["on", { brightness: 255 }] });

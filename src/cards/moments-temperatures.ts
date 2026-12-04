@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { MomentsElement } from "../motion";
 import { panel, tokens } from "../styles/tokens";
 import { fireMoreInfo, isEntityId, nameOf } from "../helpers";
 import { formatNumber, formatTime, startOfDay } from "../format";
@@ -40,7 +41,7 @@ interface Line {
 
 /** Indoor and outdoor temperatures: now, today's range and trend, and a chart of the last day. */
 @customElement("moments-temperatures")
-export class MomentsTemperatures extends LitElement {
+export class MomentsTemperatures extends MomentsElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config!: TemperaturesConfig;
   private history = new HistoryLoader(this);
