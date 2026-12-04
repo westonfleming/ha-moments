@@ -30,7 +30,7 @@ Pick one.
 4. **Every later build:** upload over the old file, then edit the resource and bump the number (`?v=2`, `?v=3`, …). This is what makes the apps fetch the new file.
 5. If you haven't yet, compose a dashboard as in the README (**2. Compose a dashboard**), starting from `examples/home.yaml`.
 
-**Check the right build loaded:** open Home Assistant in a desktop browser, open the developer console, and look for the orange `MOMENTS 0.4.0` banner.
+**Check the right build loaded:** open Home Assistant in a desktop browser, open the developer console, and look for the orange `MOMENTS 0.5.0` banner.
 
 ## 3. Load it on each device
 
